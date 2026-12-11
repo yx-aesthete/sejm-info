@@ -15,22 +15,22 @@ jobs:
       - name: Copy files via SCP
         uses: appleboy/scp-action@master
         with:
-          host: 164.90.231.96
-          username: root
-          password: ${{ secrets.SSH_PASSWORD }}
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
           source: "."
-          target: "/root/sejm-info"
+          target: ${{ secrets.DEPLOY_PATH }}
           exclude: ".git,node_modules,*/node_modules"
           rm: false
 
       - name: Build and Start with Docker Compose
         uses: appleboy/ssh-action@master
         with:
-          host: 164.90.231.96
-          username: root
-          password: ${{ secrets.SSH_PASSWORD }}
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
           script: |
-            cd /root/sejm-info
+            cd "${{ secrets.DEPLOY_PATH }}"
             # Create .env file from secrets if it doesn't exist or update it
             echo "SUPABASE_URL=${{ secrets.SUPABASE_URL }}" > .env
             echo "SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}" >> .env
